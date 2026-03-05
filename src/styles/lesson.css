@@ -1,0 +1,316 @@
+/* ─── Lesson Panel ─── */
+#lesson-panel {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  border-right: 1px solid var(--border);
+  padding: 1.5rem;
+  gap: 1rem;
+}
+
+#lesson-panel > div {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  animation: panel-rise 0.25s ease both;
+}
+
+#lesson-panel > div:empty { display: none; }
+
+/* ─── Header ─── */
+#lesson-header {
+  padding: 1.5rem;
+  background: var(--panel-bg);
+  border-bottom: 2px solid var(--accent);
+}
+
+.lesson-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.lesson-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.difficulty-badge-beginner {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.difficulty-badge-intermediate {
+  background: var(--warning-light);
+  color: var(--warning);
+}
+
+.difficulty-badge-advanced {
+  background: var(--error-light);
+  color: var(--error);
+}
+
+#lesson-header h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.lesson-desc {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ─── Theory ─── */
+.theory-content {
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.theory-content p,
+.theory-content ul,
+.theory-content ol {
+  margin-bottom: 0.75rem;
+}
+
+.theory-content ul,
+.theory-content ol {
+  padding-left: 1.25rem;
+}
+
+.theory-content code {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 0.15rem 0.4rem;
+  border-radius: 5px;
+  font-size: 0.8rem;
+  font-family: var(--font-code);
+}
+
+.theory-content pre {
+  background: var(--code-bg);
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  border: 1px solid var(--border);
+}
+
+.theory-content pre code {
+  background: none;
+  padding: 0;
+}
+
+.theory-content strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* ─── Instructions ─── */
+#lesson-instructions h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.instructions-list {
+  padding-left: 1.25rem;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.instructions-list li { margin-bottom: 0.35rem; }
+
+.instructions-list code {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-family: var(--font-code);
+}
+
+/* ─── Hints ─── */
+.hint-intro {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--panel-bg);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.hint-btn:hover:not(:disabled) {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.hint-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hint-item {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--panel-muted);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warning);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.hint-item.hint-level-1 {
+  border-left-color: var(--accent);
+}
+
+.hint-item.hint-level-2 {
+  border-left-color: var(--warning);
+}
+
+.hint-item.hint-level-3 {
+  border-left-color: var(--error);
+}
+
+.hint-level {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+  color: var(--text-secondary);
+}
+
+.hint-content { line-height: 1.55; }
+
+.hint-item code {
+  background: var(--code-bg);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.76rem;
+  font-family: var(--font-code);
+}
+
+/* ─── Feedback ─── */
+.feedback {
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.feedback.success {
+  background: var(--success-light);
+  border: 1px solid rgba(var(--success-rgb), 0.25);
+  color: var(--text-primary);
+}
+
+.feedback-title {
+  font-weight: 700;
+  color: var(--success);
+}
+
+.feedback.success p + p { margin-top: 0.3rem; }
+.feedback-xp { color: var(--success); font-weight: 700; }
+.feedback-badge, .feedback-note, .feedback-streak { color: var(--text-primary); font-weight: 600; }
+.feedback-game { color: var(--accent); font-weight: 600; }
+.feedback-quest { color: var(--text-primary); font-weight: 600; }
+.feedback-boss { color: var(--warning); font-weight: 600; }
+
+.feedback.error {
+  background: var(--error-light);
+  border: 1px solid rgba(var(--error-rgb), 0.25);
+  color: var(--text-primary);
+}
+
+.feedback.error p {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: var(--error);
+}
+
+.feedback.error ul { padding-left: 1.25rem; margin: 0; }
+.feedback.error li { margin-bottom: 0.2rem; }
+
+/* ─── Next Lesson Button ─── */
+.next-lesson-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--success);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: opacity 0.15s;
+}
+
+.next-lesson-btn:hover { opacity: 0.9; }
+
+#lesson-validation-feedback.game-win-pop .feedback.success {
+  animation: win-pop 0.5s ease;
+}
+
+/* ─── Animations ─── */
+@keyframes panel-rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes win-pop {
+  0% { transform: scale(0.98); }
+  60% { transform: scale(1.01); }
+  100% { transform: scale(1); }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 640px) {
+  #lesson-panel { padding: 1rem; gap: 0.75rem; }
+  #lesson-panel > div { padding: 1rem; }
+  #lesson-header h2 { font-size: 1.2rem; }
+  .theory-content, .instructions-list { font-size: 0.82rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lesson-panel > div, .hint-btn, .next-lesson-btn { animation: none; transition: none; }
+  #lesson-validation-feedback.game-win-pop .feedback.success { animation: none; }
+}

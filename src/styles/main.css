@@ -1,0 +1,125 @@
+@import './themes.css';
+@import './sidebar.css';
+@import './lesson.css';
+@import './editor.css';
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  width: 100%;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 260px 1fr 1fr;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+/* ─── Scrollbar ─── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(var(--border-rgb), 0.5); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(var(--text-secondary-rgb), 0.5); }
+
+/* ─── Interactive Resets ─── */
+button, a, [role='button'] {
+  font-family: inherit;
+}
+
+button:focus-visible, a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ─── Celebration ─── */
+.celebration-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.celebration-burst span {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: rotate(calc(var(--i) * 30deg)) translateY(0);
+  animation: burst-dot 0.8s ease forwards;
+}
+
+.celebration-burst span:nth-child(3n) { background: var(--success); }
+.celebration-burst span:nth-child(2n) { background: var(--warning); }
+
+@keyframes burst-dot {
+  0% { opacity: 1; transform: rotate(calc(var(--i) * 30deg)) translateY(0) scale(0.9); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(-42px) scale(0.2); }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 1200px) {
+  #app {
+    grid-template-columns: 240px 1fr 1fr;
+  }
+}
+
+@media (max-width: 1000px) {
+  body {
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: auto;
+  }
+
+  #app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto minmax(600px, 1fr);
+    height: auto;
+    min-height: 100vh;
+  }
+
+  #sidebar {
+    border-bottom: 1px solid var(--border);
+    border-right: none;
+  }
+
+  #module-list { max-height: 220px; overflow-y: auto; }
+  #lesson-panel { max-height: 42vh; border-bottom: 1px solid var(--border); }
+}
+
+@media (max-width: 640px) {
+  #app {
+    grid-template-rows: auto auto minmax(500px, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration-burst span { animation: none; }
+}

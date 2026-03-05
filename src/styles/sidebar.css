@@ -1,0 +1,318 @@
+/* ─── Sidebar Shell ─── */
+#sidebar {
+  background: var(--bg-sidebar);
+  color: var(--text-sidebar);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  border-right: 1px solid var(--sidebar-border);
+}
+
+.sidebar-header {
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.app-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-sidebar-active);
+  letter-spacing: -0.03em;
+}
+
+.app-title span {
+  color: var(--accent);
+}
+
+/* ─── Module List ─── */
+#module-list {
+  flex: 1;
+  padding: 0.75rem;
+  overflow-y: auto;
+}
+
+.module-group {
+  margin-bottom: 0.5rem;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.module-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-sidebar);
+}
+
+.module-icon { font-size: 0.85rem; }
+.module-name { flex: 1; }
+
+.module-progress {
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(var(--accent-rgb), 0.12);
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+}
+
+/* ─── Lesson List ─── */
+.lesson-list {
+  list-style: none;
+  padding: 0.25rem 0.35rem 0.35rem;
+  margin: 0;
+}
+
+.lesson-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1px;
+  padding: 0.42rem 0.6rem;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-sidebar);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  transition: background 0.15s, color 0.15s;
+}
+
+.lesson-item:last-child { margin-bottom: 0; }
+
+.lesson-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-sidebar-active);
+}
+
+.lesson-item.active {
+  background: rgba(var(--accent-rgb), 0.15);
+  color: var(--text-sidebar-active);
+  border-color: rgba(var(--accent-rgb), 0.3);
+}
+
+.lesson-item.completed .lesson-check { color: var(--success); }
+
+.lesson-check {
+  font-size: 0.72rem;
+  width: 1rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.lesson-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Difficulty ─── */
+.difficulty-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.difficulty-beginner { background: var(--success); }
+.difficulty-intermediate { background: var(--warning); }
+.difficulty-advanced { background: var(--error); }
+
+.difficulty-divider {
+  font-size: 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 0.5rem 0.6rem 0.15rem;
+  color: var(--text-sidebar);
+  opacity: 0.5;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.difficulty-divider::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.difficulty-divider-beginner::before { background: var(--success); }
+.difficulty-divider-intermediate::before { background: var(--warning); }
+.difficulty-divider-advanced::before { background: var(--error); }
+
+/* ─── Progress Footer ─── */
+#overall-progress {
+  padding: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.progress-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-sidebar);
+  display: flex;
+  justify-content: space-between;
+}
+
+.progress-bar-container {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  height: 5px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* ─── XP / Streak ─── */
+.xp-row, .streak-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.xp-row { margin-top: 0.75rem; }
+.streak-row { margin-top: 0.4rem; }
+
+.xp-pill, .streak-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.xp-pill {
+  color: #fff;
+  background: var(--accent);
+}
+
+.streak-pill {
+  color: var(--text-sidebar-active);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.xp-meta, .streak-meta {
+  font-size: 0.62rem;
+  color: var(--text-sidebar);
+}
+
+.xp-bonus {
+  margin-top: 0.3rem;
+  font-size: 0.58rem;
+  color: var(--accent-soft);
+  font-weight: 700;
+}
+
+/* ─── Badges ─── */
+.badge-list {
+  margin-top: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.badge-item {
+  font-size: 0.6rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.18rem 0.48rem;
+  color: var(--text-sidebar-active);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.badge-empty {
+  font-size: 0.6rem;
+  color: var(--text-sidebar);
+  opacity: 0.6;
+}
+
+/* ─── Quests ─── */
+.quest-panel {
+  margin-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 0.55rem;
+}
+
+.quest-title {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-sidebar);
+  margin-bottom: 0.4rem;
+}
+
+.quest-list { display: grid; gap: 0.2rem; }
+
+.quest-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 6px;
+  padding: 0.22rem 0.35rem;
+  font-size: 0.6rem;
+  color: var(--text-sidebar);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.quest-item.done {
+  color: var(--text-sidebar-active);
+  background: rgba(var(--success-rgb), 0.12);
+}
+
+.quest-mark { font-size: 0.64rem; width: 0.7rem; text-align: center; }
+.quest-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quest-progress { font-weight: 700; }
+.quest-item.locked { opacity: 0.5; }
+
+.combo-row {
+  margin-top: 0.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.combo-pill {
+  border-radius: 999px;
+  padding: 0.18rem 0.48rem;
+  background: rgba(var(--accent-rgb), 0.2);
+  color: var(--text-sidebar-active);
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.combo-meta { font-size: 0.58rem; color: var(--text-sidebar); }
+
+.boss-panel .quest-item.done {
+  background: rgba(var(--warning-rgb), 0.15);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 1000px) {
+  #sidebar { max-height: none; overflow: hidden; }
+  #module-list { max-height: 200px; overflow-y: auto; }
+}
+
+@media (max-width: 640px) {
+  .sidebar-header { padding: 1rem 0.85rem; }
+  #module-list { padding: 0.5rem; max-height: 160px; }
+  #overall-progress { padding: 0.75rem; }
+}
