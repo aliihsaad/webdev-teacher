@@ -6,6 +6,28 @@ class PreviewManager {
   }
 
   update(htmlContent, cssContent, jsContent) {
+    const consoleInterceptor = `
+      (function() {
+        var _origConsole = {};
+        ['log', 'warn', 'error', 'info'].forEach(function(level) {
+          _origConsole[level] = console[level];
+          console[level] = function() {
+            var args = Array.prototype.slice.call(arguments).map(function(a) {
+              if (typeof a === 'object') {
+                try { return JSON.parse(JSON.stringify(a)); } catch(e) { return String(a); }
+              }
+              return a;
+            });
+            parent.postMessage({ type: 'console', level: level, args: args }, '*');
+            _origConsole[level].apply(console, arguments);
+          };
+        });
+        window.onerror = function(msg, src, line, col, err) {
+          parent.postMessage({ type: 'console', level: 'error', args: ['Uncaught ' + (err ? err.toString() : msg)] }, '*');
+        };
+      })();
+    `;
+
     const doc = `<!DOCTYPE html>
 <html>
 <head>
@@ -18,14 +40,12 @@ ${cssContent}
 </head>
 <body>
 ${htmlContent}
+<script>${consoleInterceptor}<\/script>
 <script>
 try {
 ${jsContent}
 } catch(e) {
-  const errDiv = document.createElement('div');
-  errDiv.style.cssText = 'color:#ef4444;background:#fee2e2;padding:12px;border-radius:6px;margin-top:12px;font-size:14px;font-family:monospace;';
-  errDiv.textContent = 'Error: ' + e.message;
-  document.body.appendChild(errDiv);
+  console.error('Error: ' + e.message);
 }
 <\/script>
 </body>

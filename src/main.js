@@ -1,10 +1,12 @@
 import './styles/main.css';
 import EditorManager from './components/editor.js';
 import PreviewManager from './components/preview.js';
+import ConsolePanel from './components/console-panel.js';
 import Sidebar from './components/sidebar.js';
 import LessonView from './components/lesson-view.js';
 import Toolbar from './components/toolbar.js';
-import { getLessonById, getFirstLesson } from './lessons/index.js';
+import KeyboardHelp from './components/keyboard-help.js';
+import { getLessonById, getFirstLesson, getNextLesson, getPreviousLesson } from './lessons/index.js';
 import {
   getProgress,
   markCompleted,
@@ -45,6 +47,9 @@ class App {
     this.preview = new PreviewManager(document.getElementById('preview-frame'));
     const debouncedPreview = this.preview.createDebouncedUpdate();
 
+    // Initialize console panel
+    this.console = new ConsolePanel(document.getElementById('console-panel'));
+
     // Initialize editor with live preview callback
     this.editor = new EditorManager(
       document.getElementById('editor-container'),
@@ -71,6 +76,11 @@ class App {
       },
       (lessonId) => this.loadLesson(lessonId)
     );
+    this.lessonView.onApplySolution = (solution) => {
+      this.editor.setAllContent(solution);
+      const { html, css, js } = this.editor.getAllContent();
+      this.preview.update(html, css, js);
+    };
 
     // Initialize sidebar
     this.sidebar = new Sidebar(
@@ -93,6 +103,10 @@ class App {
         onCheck: () => this.checkSolution(),
       }
     );
+
+    // Initialize keyboard help
+    this.keyboardHelp = new KeyboardHelp();
+    this._bindKeyboardShortcuts();
 
     // Load first lesson
     this.loadLesson(getFirstLesson().id);
@@ -126,6 +140,9 @@ class App {
     // Trigger initial preview
     const { html, css, js } = this.editor.getAllContent();
     this.preview.update(html, css, js);
+
+    // Clear console for new lesson
+    this.console.clear();
   }
 
   resetLesson() {
@@ -136,6 +153,7 @@ class App {
     const { html, css, js } = this.editor.getAllContent();
     this.preview.update(html, css, js);
     saveCode(this.currentLesson.id, this.currentLesson.startingCode);
+    this.console.clear();
   }
 
   checkSolution() {
@@ -152,7 +170,8 @@ class App {
       let bossCompleted = null;
       const firstTry = this.checkAttempts === 1;
       const usedHints = this.lessonView.getHintsRevealed() > 0;
-      let xpEarned = wasCompleted ? 0 : getXpForLesson(this.currentLesson);
+      const viewedSolution = this.lessonView.solutionViewed;
+      let xpEarned = wasCompleted || viewedSolution ? 0 : getXpForLesson(this.currentLesson);
 
       if (!wasCompleted) {
         markCompleted(this.currentLesson.id);
@@ -254,6 +273,70 @@ class App {
       darkMode: this.darkMode,
       gameMode: this.gameMode,
       uiMode: this.uiMode,
+    });
+  }
+
+  _bindKeyboardShortcuts() {
+    document.addEventListener('keydown', (e) => {
+      // Ctrl+Enter → Check solution
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        this.checkSolution();
+        return;
+      }
+
+      // Ctrl+Shift+R → Reset lesson
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toUpperCase() === 'R') {
+        e.preventDefault();
+        this.resetLesson();
+        return;
+      }
+
+      // Ctrl+→ → Next lesson
+      if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (this.currentLesson) {
+          const next = getNextLesson(this.currentLesson.id);
+          if (next) this.loadLesson(next.id);
+        }
+        return;
+      }
+
+      // Ctrl+← → Previous lesson
+      if ((e.ctrlKey || e.metaKey) && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (this.currentLesson) {
+          const prev = getPreviousLesson(this.currentLesson.id);
+          if (prev) this.loadLesson(prev.id);
+        }
+        return;
+      }
+
+      // Ctrl+K → Focus search (will be wired in Enhancement 3)
+      if ((e.ctrlKey || e.metaKey) && e.key.toUpperCase() === 'K') {
+        e.preventDefault();
+        const searchInput = document.getElementById('sidebar-search-input');
+        if (searchInput) searchInput.focus();
+        return;
+      }
+
+      // ? → Toggle keyboard help (only when not typing in an input/editor)
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = document.activeElement?.tagName;
+        const isEditing = tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.closest('.cm-editor');
+        if (!isEditing) {
+          e.preventDefault();
+          this.keyboardHelp.toggle();
+          return;
+        }
+      }
+
+      // Esc → Close overlays
+      if (e.key === 'Escape') {
+        if (this.keyboardHelp.visible) {
+          this.keyboardHelp.hide();
+        }
+      }
     });
   }
 

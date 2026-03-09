@@ -4,13 +4,18 @@ class LessonView {
   constructor(elements, onNextLesson) {
     this.els = elements;
     this.onNextLesson = onNextLesson;
+    this.onApplySolution = null; // callback to apply solution to editor
     this.currentLesson = null;
     this.hintsRevealed = 0;
+    this.failedAttempts = 0;
+    this.solutionViewed = false;
   }
 
   load(lesson) {
     this.currentLesson = lesson;
     this.hintsRevealed = 0;
+    this.failedAttempts = 0;
+    this.solutionViewed = false;
 
     const diffLabel = (lesson.difficulty || 'beginner').charAt(0).toUpperCase() + (lesson.difficulty || 'beginner').slice(1);
     this.els.header.innerHTML = `
@@ -138,13 +143,106 @@ class LessonView {
         nextBtn.addEventListener('click', () => this.onNextLesson(nextLesson.id));
       }
     } else {
+      this.failedAttempts++;
+      const hasSolution = this.currentLesson?.solution;
+      const showSolutionBtn = this.failedAttempts >= 2 && hasSolution && !this.solutionViewed;
+
       this.els.feedback.innerHTML = `
         <div class="feedback error">
           <p>Not quite yet. Check these:</p>
           <ul>${messages.map(m => `<li>${m}</li>`).join('')}</ul>
+          ${showSolutionBtn ? `
+            <button class="solution-reveal-btn" id="show-solution-btn">
+              Show Solution <span class="solution-penalty">(no XP for this lesson)</span>
+            </button>
+          ` : ''}
+          ${this.solutionViewed ? '<p class="solution-viewed-note">Solution was viewed — XP will not be awarded.</p>' : ''}
         </div>
       `;
+
+      if (showSolutionBtn) {
+        document.getElementById('show-solution-btn')?.addEventListener('click', () => this._showSolutionModal());
+      }
     }
+  }
+
+  _showSolutionModal() {
+    this.solutionViewed = true;
+    const solution = this.currentLesson.solution;
+
+    // Build code preview for each tab that has content
+    const tabs = [];
+    if (solution.html) tabs.push({ label: 'HTML', code: solution.html });
+    if (solution.css) tabs.push({ label: 'CSS', code: solution.css });
+    if (solution.js) tabs.push({ label: 'JS', code: solution.js });
+
+    const overlay = document.createElement('div');
+    overlay.className = 'solution-overlay';
+    overlay.innerHTML = `
+      <div class="solution-panel">
+        <div class="solution-header">
+          <h3>Solution</h3>
+          <span class="solution-warning">⚠ XP will not be awarded for this lesson</span>
+          <button class="solution-close-btn" aria-label="Close">&times;</button>
+        </div>
+        <div class="solution-tabs">
+          ${tabs.map((t, i) => `<button class="solution-tab ${i === 0 ? 'active' : ''}" data-idx="${i}">${t.label}</button>`).join('')}
+        </div>
+        <div class="solution-code-area">
+          ${tabs.map((t, i) => `<pre class="solution-code-block ${i === 0 ? 'active' : ''}" data-idx="${i}"><code>${this._escapeHtml(t.code)}</code></pre>`).join('')}
+        </div>
+        <div class="solution-actions">
+          <button class="btn btn-secondary" id="solution-close-action">Close</button>
+          <button class="btn btn-primary" id="solution-apply-btn">Apply to Editor</button>
+        </div>
+      </div>
+    `;
+
+    // Tab switching
+    overlay.querySelectorAll('.solution-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        overlay.querySelectorAll('.solution-tab').forEach(t => t.classList.remove('active'));
+        overlay.querySelectorAll('.solution-code-block').forEach(b => b.classList.remove('active'));
+        tab.classList.add('active');
+        overlay.querySelector(`.solution-code-block[data-idx="${tab.dataset.idx}"]`)?.classList.add('active');
+      });
+    });
+
+    // Close
+    const closeModal = () => {
+      overlay.classList.remove('visible');
+      overlay.addEventListener('transitionend', () => overlay.remove(), { once: true });
+    };
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay || e.target.closest('.solution-close-btn')) closeModal();
+    });
+    overlay.querySelector('#solution-close-action')?.addEventListener('click', closeModal);
+
+    // Apply solution
+    overlay.querySelector('#solution-apply-btn')?.addEventListener('click', () => {
+      if (this.onApplySolution && this.currentLesson?.solution) {
+        this.onApplySolution(this.currentLesson.solution);
+      }
+      closeModal();
+    });
+
+    // Escape key
+    const onEsc = (e) => {
+      if (e.key === 'Escape') { closeModal(); document.removeEventListener('keydown', onEsc); }
+    };
+    document.addEventListener('keydown', onEsc);
+
+    document.body.appendChild(overlay);
+    requestAnimationFrame(() => overlay.classList.add('visible'));
+
+    // Re-render feedback to update state
+    this.showFeedback(false, []);
+  }
+
+  _escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
   }
 
   _formatGameSummary(game) {

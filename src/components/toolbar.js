@@ -25,8 +25,8 @@ class Toolbar {
     `).join('');
 
     this.actionsEl.innerHTML = `
-      <button class="btn btn-secondary" id="reset-btn" title="Reset to starting code">Reset</button>
-      <button class="btn btn-primary" id="check-btn" title="Check your solution">Check</button>
+      <button class="btn btn-secondary" id="reset-btn" title="Reset to starting code (Ctrl+Shift+R)">Reset</button>
+      <button class="btn btn-primary" id="check-btn" title="Check your solution (Ctrl+Enter)">Check</button>
       <button class="btn btn-toggle ${this.uiState.uiMode === 'playful' ? 'active' : ''}" id="ui-mode-btn" title="Switch between Pro and Playful UI">${uiModeLabel}</button>
       <button class="btn btn-toggle ${this.uiState.gameMode ? 'active' : ''}" id="game-mode-btn" title="Toggle game mode challenges and animations">Game</button>
       <button class="btn btn-icon ${this.uiState.darkMode ? 'active' : ''}" id="theme-btn" title="Toggle dark/light mode" aria-label="Toggle theme">&#9681;</button>

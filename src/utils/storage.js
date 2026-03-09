@@ -299,3 +299,72 @@ export function resetProgress() {
   localStorage.removeItem(GAME_PROFILE_KEY);
   localStorage.removeItem(BOSS_KEY);
 }
+
+const ALL_KEYS = [STORAGE_KEY, CODE_KEY, STREAK_KEY, PREFERENCES_KEY, GAME_STATS_KEY, GAME_PROFILE_KEY, BOSS_KEY];
+
+export function exportAllData() {
+  const data = { _meta: { version: 1, exportedAt: new Date().toISOString() } };
+  for (const key of ALL_KEYS) {
+    try {
+      const raw = localStorage.getItem(key);
+      data[key] = raw ? JSON.parse(raw) : null;
+    } catch {
+      data[key] = null;
+    }
+  }
+  return data;
+}
+
+export function importAllData(json) {
+  if (!json || typeof json !== 'object') {
+    return { success: false, error: 'Invalid data format.' };
+  }
+  if (!json._meta?.version) {
+    return { success: false, error: 'Missing version metadata. This may not be a valid export.' };
+  }
+
+  for (const key of ALL_KEYS) {
+    if (key in json && json[key] !== null) {
+      try {
+        localStorage.setItem(key, JSON.stringify(json[key]));
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }
+
+  return { success: true };
+}
+
+export function downloadExport() {
+  const data = exportAllData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `webdev-teacher-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function triggerImport(onComplete) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const json = JSON.parse(reader.result);
+        const result = importAllData(json);
+        onComplete(result);
+      } catch {
+        onComplete({ success: false, error: 'Could not parse JSON file.' });
+      }
+    };
+    reader.readAsText(file);
+  });
+  input.click();
+}

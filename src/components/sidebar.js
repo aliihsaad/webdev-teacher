@@ -7,6 +7,8 @@ import {
   getPreferences,
   getProgress,
   getTodayGameStats,
+  downloadExport,
+  triggerImport,
 } from '../utils/storage.js';
 import { getBossChallenges, getGamificationState } from '../utils/gamification.js';
 
@@ -19,12 +21,79 @@ class Sidebar {
     this.onLessonSelect = onLessonSelect;
     this.activeLesson = null;
     this._bound = false;
+
+    // Search & filter state
+    this.searchQuery = '';
+    this.filterMode = 'all'; // 'all' | 'completed' | 'incomplete'
+    this._initSearch();
+  }
+
+  _initSearch() {
+    const searchEl = document.getElementById('sidebar-search');
+    if (!searchEl) return;
+
+    searchEl.innerHTML = `
+      <div class="search-container">
+        <input type="text" id="sidebar-search-input" class="search-input"
+          placeholder="Search lessons... (Ctrl+K)" autocomplete="off" />
+        <div class="filter-chips">
+          <button class="filter-chip active" data-filter="all">All</button>
+          <button class="filter-chip" data-filter="completed">✓ Done</button>
+          <button class="filter-chip" data-filter="incomplete">○ Todo</button>
+        </div>
+      </div>
+    `;
+
+    const input = document.getElementById('sidebar-search-input');
+    input.addEventListener('input', (e) => {
+      this.searchQuery = e.target.value.trim().toLowerCase();
+      this.render();
+    });
+
+    searchEl.addEventListener('click', (e) => {
+      const chip = e.target.closest('.filter-chip');
+      if (chip) {
+        this.filterMode = chip.dataset.filter;
+        searchEl.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        this.render();
+      }
+    });
+  }
+
+  _filterLessons(lessons, progress) {
+    let filtered = lessons;
+
+    // Apply text search
+    if (this.searchQuery) {
+      filtered = filtered.filter(l =>
+        l.title.toLowerCase().includes(this.searchQuery) ||
+        l.description.toLowerCase().includes(this.searchQuery) ||
+        l.module.toLowerCase().includes(this.searchQuery)
+      );
+    }
+
+    // Apply completion filter
+    if (this.filterMode === 'completed') {
+      filtered = filtered.filter(l => progress[l.id]);
+    } else if (this.filterMode === 'incomplete') {
+      filtered = filtered.filter(l => !progress[l.id]);
+    }
+
+    return filtered;
+  }
+
+  _highlightMatch(text) {
+    if (!this.searchQuery) return text;
+    const regex = new RegExp(`(${this.searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    return text.replace(regex, '<mark class="search-highlight">$1</mark>');
   }
 
   render() {
     const modules = getModules();
     const progress = getProgress();
     const lessons = getAllLessons();
+    const filteredLessons = this._filterLessons(lessons, progress);
     const totalCompleted = lessons.filter(l => progress[l.id]).length;
     const gameProfile = getGameProfile();
     const gamification = getGamificationState(progress, gameProfile.bonusXp);
@@ -36,9 +105,16 @@ class Sidebar {
     const bossChallenges = gameMode ? getBossChallenges(progress, getBossProgress()) : [];
 
     this.moduleListEl.innerHTML = modules.map(mod => {
-      const moduleLessons = lessons.filter(l => l.module === mod.id);
-      const completed = moduleLessons.filter(l => progress[l.id]).length;
-      const total = moduleLessons.length;
+      const moduleLessons = filteredLessons.filter(l => l.module === mod.id);
+
+      // Skip module if no lessons match
+      if (moduleLessons.length === 0 && (this.searchQuery || this.filterMode !== 'all')) {
+        return '';
+      }
+
+      const allModuleLessons = lessons.filter(l => l.module === mod.id);
+      const completed = allModuleLessons.filter(l => progress[l.id]).length;
+      const total = allModuleLessons.length;
       const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
       // Group lessons by difficulty
@@ -57,7 +133,7 @@ class Sidebar {
               data-lesson="${l.id}">
             <span class="lesson-check">${progress[l.id] ? '&#10003;' : '&#9675;'}</span>
             <span class="difficulty-dot difficulty-${diff}" title="${DIFFICULTY_LABELS[diff]}"></span>
-            <span class="lesson-title">${l.title}</span>
+            <span class="lesson-title">${this._highlightMatch(l.title)}</span>
           </li>
         `).join('');
       }
@@ -97,8 +173,8 @@ class Sidebar {
       </div>
       <div class="badge-list">
         ${gamification.badges.length > 0
-          ? gamification.badges.map((badge) => `<span class="badge-item">${badge.icon} ${badge.label}</span>`).join('')
-          : '<span class="badge-empty">No badges yet</span>'}
+        ? gamification.badges.map((badge) => `<span class="badge-item">${badge.icon} ${badge.label}</span>`).join('')
+        : '<span class="badge-empty">No badges yet</span>'}
       </div>
       ${gameMode ? `
       <div class="quest-panel">
@@ -129,7 +205,28 @@ class Sidebar {
           `).join('')}
         </div>
       </div>` : ''}
+      <div class="data-actions">
+        <button class="data-btn" id="export-btn" title="Download your progress as a JSON file">Export</button>
+        <button class="data-btn" id="import-btn" title="Import progress from a JSON file">Import</button>
+      </div>
     `;
+
+    // Bind export/import
+    document.getElementById('export-btn')?.addEventListener('click', () => {
+      downloadExport();
+      this._showToast('Progress exported!');
+    });
+    document.getElementById('import-btn')?.addEventListener('click', () => {
+      if (!confirm('This will overwrite your current progress. Continue?')) return;
+      triggerImport((result) => {
+        if (result.success) {
+          this._showToast('Progress imported! Reloading...');
+          setTimeout(() => window.location.reload(), 800);
+        } else {
+          this._showToast(result.error || 'Import failed.', true);
+        }
+      });
+    });
 
     // Bind click events (only once)
     if (!this._bound) {
@@ -143,6 +240,21 @@ class Sidebar {
         }
       });
     }
+  }
+
+  _showToast(message, isError = false) {
+    const existing = document.querySelector('.sidebar-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.className = `sidebar-toast ${isError ? 'toast-error' : 'toast-success'}`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('visible'));
+    setTimeout(() => {
+      toast.classList.remove('visible');
+      toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+    }, 2500);
   }
 }
 

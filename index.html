@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,14 +8,18 @@
   <link rel="icon" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet" />
 </head>
+
 <body>
   <div id="app">
     <nav id="sidebar" aria-label="Lesson navigation">
       <div class="sidebar-header">
         <h1 class="app-title">&lt;/&gt; <span>WebDev</span>Teacher</h1>
       </div>
+      <div id="sidebar-search"></div>
       <div id="module-list"></div>
       <div id="overall-progress"></div>
     </nav>
@@ -37,9 +42,11 @@
         <div class="preview-label">Live Preview</div>
         <iframe id="preview-frame" sandbox="allow-scripts allow-modals" title="Live preview"></iframe>
       </div>
+      <div id="console-panel"></div>
     </section>
   </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
+
 </html>
